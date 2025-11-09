@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Actividad 1-Módulo 1: Análisis de la Inteligencia Artificial Generativa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #f5f7fa 0%, #e8f0f7 100%);
+      color: #2c3e50; line-height: 1.6;
+    }
+    /* Header y Navegación */
+    header {
+      background: linear-gradient(135deg, #0066cc 0%, #0052a3 100%);
+      color: white; padding: 1rem 2rem;
+      box-shadow: 0 2px 8px rgba(0, 102, 204, 0.15);
+      position: sticky; top: 0; z-index: 100;
+    }
+    header h1 { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.5px; }
+    header p { font-size: 0.85rem; opacity: 0.9; margin-top: 0.25rem; }
+
+    /* Hero Section */
+    .hero {
+      background: linear-gradient(135deg, #0066cc 0%, #0052a3 100%);
+      color: white; padding: 4rem 2rem; text-align: center;
+      position: relative; overflow: hidden;
+    }
+    .hero::before {
+      content: ''; position: absolute; top: -50%; right: -10%;
+      width: 400px; height: 400px; background: rgba(255,255,255,0.05); border-radius: 50%;
+    }
+    .hero-content { position: relative; z-index: 1; max-width: 900px; margin: 0 auto; }
+    .hero h2 { font-size: 2.5rem; font-weight: 700; margin-bottom: 1rem; line-height: 1.2; }
+    .hero-image {
+      width: 100%; max-width: 600px; height: auto; border-radius: 12px; margin: 2rem auto;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+    .hero-meta { font-size: 0.9rem; opacity: 0.95; margin-top: 1.5rem; line-height: 1.8; }
+    .hero-meta strong { display: block; margin-bottom: 0.5rem; }
+
+    /* Container Principal */
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 2rem; }
+
+    /* Secciones */
+    section {
+      margin: 4rem 0; padding: 3rem 2rem; background: white;
+      border-radius: 12px; box-shadow: 0 4px 12px rgba(0,102,204,0.08);
+    }
+    section h3 {
+      font-size: 1.8rem; color: #0066cc; margin-bottom: 1.5rem; font-weight: 700;
+      border-left: 4px solid #0066cc; padding-left: 1rem;
+    }
+    section p { font-size: 1rem; margin-bottom: 1rem; color: #555; line-height: 1.8; }
+
+    /* Cards */
+    .cards-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2rem; margin-top: 2rem;
+    }
+    .card {
+      background: linear-gradient(135deg, #f8f9fa 0%, #f0f4f8 100%);
+      padding: 2rem; border-radius: 12px; border-left: 4px solid #0066cc;
+      transition: all 0.3s ease; box-shadow: 0 2px 8px rgba(0,102,204,0.1);
+      cursor: pointer;
+    }
+    .card:hover { transform: translateY(-8px); box-shadow: 0 12px 24px rgba(0,102,204,0.2); background: linear-gradient(135deg, #ffffff 0%, #f5f9ff 100%); }
+    .card h4 { color: #0066cc; font-size: 1.2rem; margin-bottom: 0.8rem; font-weight: 600; }
+    .card p { font-size: 0.95rem; color: #666; line-height: 1.7; }
+    .card.risk { border-left-color: #e74c3c; }
+    .card.risk h4 { color: #e74c3c; }
+
+    /* Tabla Comparativa */
+    .table-wrapper { overflow-x: auto; margin-top: 2rem; }
+    table { width: 100%; border-collapse: collapse; background: white; }
+    table th {
+      background: linear-gradient(135deg, #0066cc 0%, #0052a3 100%);
+      color: white; padding: 1.2rem; text-align: left; font-weight: 600; font-size: 0.95rem;
+    }
+    table td { padding: 1.2rem; border-bottom: 1px solid #e0e0e0; font-size: 0.95rem; }
+    table tr:hover { background: #f8f9fa; }
+    table tr:last-child td { border-bottom: none; }
+
+    /* Gráficos */
+    .charts-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+      gap: 2rem; margin-top: 2rem;
+    }
+    .chart-container {
+      background: white; padding: 2rem; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,102,204,0.1);
+      position: relative; height: 400px;
+    }
+    .chart-container h4 { color: #0066cc; margin-bottom: 1.5rem; font-size: 1.1rem; font-weight: 600; }
+
+    /* Escenarios Futuros */
+    .scenarios-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem; margin-top: 2rem;
+    }
+    .scenario {
+      background: linear-gradient(135deg, #f8f9fa 0%, #f0f4f8 100%);
+      padding: 2rem; border-radius: 12px; border-top: 4px solid #0066cc;
+      box-shadow: 0 2px 8px rgba(0,102,204,0.1); transition: all 0.3s ease;
+    }
+    .scenario:hover { transform: translateY(-5px); box-shadow: 0 8px 16px rgba(0,102,204,0.15); }
+    .scenario h4 { color: #0066cc; font-size: 1.2rem; margin-bottom: 1rem; font-weight: 600; }
+    .scenario p { font-size: 0.95rem; color: #666; line-height: 1.7; }
+
+    /* Botones */
+    .btn-container { text-align: center; margin-top: 2rem; }
+    button {
+      background: linear-gradient(135deg, #0066cc 0%, #0052a3 100%);
+      color: white; border: none; padding: 0.9rem 2.5rem; border-radius: 8px;
+      font-size: 1rem; font-weight: 600; cursor: pointer; transition: all 0.3s ease;
+      box-shadow: 0 4px 12px rgba(0,102,204,0.2);
+    }
+    button:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,102,204,0.3); }
+    button:active { transform: translateY(0); }
+
+    /* Footer */
+    footer {
+      background: linear-gradient(135deg, #0066cc 0%, #0052a3 100%);
+      color: white; text-align: center; padding: 2rem; margin-top: 4rem; font-size: 0.9rem;
+    }
+    footer p { margin: 0.5rem 0; }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .hero h2 { font-size: 1.8rem; }
+      section { padding: 2rem 1.5rem; }
+      section h3 { font-size: 1.4rem; }
+      .cards-grid { grid-template-columns: 1fr; }
+      .charts-grid { grid-template-columns: 1fr; }
+      .scenarios-grid { grid-template-columns: 1fr; }
+      header h1 { font-size: 1.2rem; }
+      header p { font-size: 0.75rem; }
+    }
+
+    /* Timeline Styles */
+    .timeline { position: relative; padding: 2rem 0; }
+    .timeline::before {
+      content: ''; position: absolute; left: 50%; transform: translateX(-50%);
+      width: 3px; height: 100%;
+      background: linear-gradient(180deg, #0066cc 0%, #0052a3 100%);
+    }
+    .timeline-item { margin-bottom: 3rem; position: relative; }
+    .timeline-item:nth-child(odd) .timeline-content { margin-left: 0; margin-right: auto; width: 45%; text-align: right; }
+    .timeline-item:nth-child(even) .timeline-content { margin-left: auto; margin-right: 0; width: 45%; text-align: left; }
+    .timeline-date {
+      position: absolute; left: 50%; transform: translateX(-50%);
+      background: linear-gradient(135deg, #0066cc 0%, #0052a3 100%); color: white;
+      padding: 0.5rem 1rem; border-radius: 50px; font-weight: 700; font-size: 0.9rem;
+      z-index: 10; top: 0; width: 80px; text-align: center;
+    }
+    .timeline-content {
+      background: linear-gradient(135deg, #f8f9fa 0%, #f0f4f8 100%);
+      padding: 1.5rem; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,102,204,0.1);
+      border-left: 4px solid #0066cc; transition: all 0.3s ease;
+    }
+    .timeline-content:hover { transform: translateY(-5px); box-shadow: 0 8px 16px rgba(0,102,204,0.15); }
+    .timeline-content h4 { color: #0066cc; margin-bottom: 0.5rem; font-size: 1rem; }
+    .timeline-content p { font-size: 0.9rem; color: #666; }
+
+    /* Adoption Chart Styles */
+    .adoption-chart { margin: 2rem 0; }
+    .adoption-bar { margin-bottom: 1.5rem; display: flex; align-items: center; gap: 1rem; }
+    .adoption-label { min-width: 150px; font-weight: 500; font-size: 0.95rem; color: #333; }
+    .adoption-bar-container {
+      flex: 1; height: 40px; background: #f0f0f0; border-radius: 8px; overflow: hidden;
+      position: relative; display: flex; align-items: center;
+    }
+    .adoption-bar-fill {
+      height: 100%; border-radius: 8px; transition: all 0.3s ease;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .adoption-bar:hover .adoption-bar-fill { filter: brightness(1.1); }
+    .adoption-time {
+      position: absolute; right: 10px; font-weight: 600; font-size: 0.9rem;
+      color: white; text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+    }
+    .highlight-adoption { background: rgba(231,76,60,0.1); padding: 1rem; border-radius: 8px; border: 2px solid #e74c3c; }
+
+    /* Responsive Timeline */
+    @media (max-width: 768px) {
+      .timeline::before { left: 20px; }
+      .timeline-item:nth-child(odd) .timeline-content,
+      .timeline-item:nth-child(even) .timeline-content {
+        width: calc(100% - 80px); margin-left: 80px; margin-right: 0; text-align: left;
+      }
+      .timeline-date { left: 0; transform: translateX(0); }
+    }
+
+    @media print {
+      body { background: white; }
+      section { page-break-inside: avoid; box-shadow: none; border: 1px solid #ddd; }
+      button { display: none; }
+      header { position: static; }
+      .timeline::before { background: #ccc; }
+    }
+
+    /* Estilos adicionales */
+    .highlight {
+      background: linear-gradient(120deg, rgba(0,102,204,0.1) 0%, rgba(0,102,204,0.05) 100%);
+      padding: 1.5rem; border-radius: 8px; border-left: 4px solid #0066cc; margin: 1.5rem 0;
+    }
+    .quote {
+      font-style: italic; color: #0066cc; font-weight: 500; margin: 1rem 0;
+      padding-left: 1rem; border-left: 3px solid #0066cc;
+    }
+
+    /* Estilos adicionales para responsividad mejorada */
+    @media (max-width: 480px) {
+      .adoption-label { min-width: 100px; font-size: 0.85rem; }
+      .adoption-time { font-size: 0.75rem; right: 5px; }
+    }
+
+    /* Caja de referencias en cada sección */
+    .refs { margin-top: 1.25rem; font-size: 0.92rem; }
+    .refs h5 { color: #0066cc; margin-bottom: 0.5rem; font-size: 1rem; }
+    .refs ul { margin-left: 1.1rem; }
+    .refs li { margin: 0.25rem 0; }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header>
+    <h1>Análisis de la Inteligencia Artificial Generativa</h1>
+    <p>Su Impacto en la Educación</p>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-content">
+      <h2>¿La IAG cambiará la educación del futuro?</h2>
+      <h4>En esta infografía analizamos este tema, te invitamos a navedar en ella</h4>
+      <img src="https://images.unsplash.com/photo-1499951360447-b19be8fe80f5?q=80&w=1200&auto=format&fit=crop" alt="IA y Educación" class="hero-image">
+      <div class="hero-meta">
+        <strong>Prof. Esp. Santiago Hernández</strong>
+        Maestría en Educación - ORT Uruguay<br>
+        <strong>Docente:</strong> Prof. Carina Lion<br>
+        <em>Análisis basado en fuentes académicas de UNESCO, Universidad Europea y Cristóbal Cobo</em>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contenido Principal -->
+  <div class="container">
+    <!-- Sección 1: ¿Qué es la IAG? -->
+    <section>
+      <h3>¿Qué es la Inteligencia Artificial Generativa?</h3>
+      <p>La <strong>Inteligencia Artificial Generativa (IAG)</strong> es un conjunto de sistemas informatizados que a partir de procesar grandes cantidades de datos son capaces de generar texto, imágenes, sonido, código y otros contenidos a partir de instrucciones humanas o de otros seistemas de IAG, a estos input los conocemos como prompts. En educación, representa un cambio profundo que desafía nuestra comprensión del lenguaje, la inteligencia, y de algún modo pone en discusión el contrato pedagógico en relación al papel de la tecnología y sus impactos en los aprendizajes.</p>
+
+      <div class="highlight">
+        <p><strong>Relevancia actual:</strong> Los sistemas educativos están integrando rápidamente la IA. Organismos como UNESCO recomiendan enfoques de <em>uso humano-céntrico</em>, políticas públicas y desarrollo de capacidades para asegurar calidad, equidad, agencia y protección de datos en educación.</p>
+      </div>
+
+      <p><strong>Principales aspectos positivos:</strong> Accesibilidad mejorada, personalización del aprendizaje, tutoría inteligente, inclusión educativa.</p>
+      <p><strong>Principales aspectos negativos:</strong> Riesgo de alucinaciones, sesgos en los datos, dependencia acrítica, privacidad comprometida, monocultura de conocimiento.</p>
+
+      <!-- Referencias sección 1 -->
+      <div class="refs">
+        <h5>Referencias</h5>
+        <ul>
+          <li>UNESCO (2023). <a href="https://unesdoc.unesco.org/ark:/48223/pf0000386693" target="_blank" rel="noopener">Guidance for Generative AI in Education and Research</a>. (Resumen oficial: <a href="https://www.unesco.org/en/articles/guidance-generative-ai-education-and-research" target="_blank" rel="noopener">nota UNESCO</a>). :contentReference[oaicite:0]{index=0}</li>
+          <li>Cobo, C. (2019). <a href="https://eduteka.icesi.edu.co/articulos/santillana-cobo-acepto-las-condiciones" target="_blank" rel="noopener">Acepto las condiciones: usos y abusos de las tecnologías digitales</a>. Fundación Santillana. (Reseñas/descarga). :contentReference[oaicite:1]{index=1}</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Sección 2: Fortalezas vs Riesgos -->
+    <section>
+      <h3>Fortalezas y riesgs de la IAG en educación</h3>
+
+      <div class="cards-grid">
+        <div class="card">
+          <h4>Accesibilidad</h4>
+          <p>La IAG democratiza el acceso al conocimiento, permitiendo que estudiantes de diferentes contextos accedan a recursos educativos personalizados y de calidad.</p>
+        </div>
+        <div class="card">
+          <h4>Personalización</h4>
+          <p>Adapta el contenido y el ritmo de aprendizaje a las necesidades individuales de cada estudiante, mejorando la experiencia educativa.</p>
+        </div>
+        <div class="card">
+          <h4> Asistencias personalizadas</h4>
+          <p>Proporciona retroalimentación inmediata y apoyo continuo, actuando como tutor disponible 24/7 para resolver dudas.</p>
+        </div>
+        <div class="card">
+          <h4>Inclusión</h4>
+          <p>Facilita la participación de estudiantes con discapacidades mediante herramientas de accesibilidad adaptadas a sus necesidades.</p>
+        </div>
+
+        <div class="card risk">
+          <h4>Alucinaciones</h4>
+          <p>La IA puede generar información falsa o inexacta con confianza, requiriendo validación humana constante de los resultados.</p>
+        </div>
+        <div class="card risk">
+          <h4>Sesgos</h4>
+          <p>Los modelos heredan sesgos de sus datos de entrenamiento, perpetuando desigualdades y limitando la diversidad de perspectivas.</p>
+        </div>
+        <div class="card risk">
+          <h4>Dependencia</h4>
+          <p>El riesgo del "oráculo": confiar acrítica e indiscriminadamente en la IA como única fuente de verdad, sin cuestionamiento.</p>
+        </div>
+        <div class="card risk">
+          <h4>Privacidad</h4>
+          <p>Recolección masiva de datos educativos y personales, con riesgos de mal uso, vigilancia y pérdida de control sobre la información.</p>
+        </div>
+      </div>
+
+      <div class="charts-grid">
+        <div class="chart-container">
+          <h4>Distribución: Fortalezas y Riesgos</h4>
+          <canvas id="donutChart"></canvas>
+        </div>
+        <div class="chart-container">
+          <h4>Percepción de impacto por área</h4>
+          <canvas id="barChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Referencias sección 2 -->
+      <div class="refs">
+        <h5>Referencias</h5>
+        <ul>
+          <li>UNESCO (2023). <a href="https://unesdoc.unesco.org/ark:/48223/pf0000386693" target="_blank" rel="noopener">Guidance for Generative AI in Education and Research</a> (riesgos: sesgo, privacidad, calidad, agencia humana). :contentReference[oaicite:2]{index=2}</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Sección 3: Transformando la Evaluación -->
+    <section>
+      <h3>Transformando la evaluación con IA</h3>
+      <p>Diversos marcos proponen <strong>tres escenarios</strong> para integrar la IA en la evaluación educativa —desde su prohibición hasta la evaluación explícita de competencias en IA con declaración del uso— con implicaciones distintas para el aprendizaje y la integridad académica.</p>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Escenario</th>
+              <th>Descripción</th>
+              <th>Uso de IA</th>
+              <th>Competencia evaluada</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>I: Sin IA</strong></td>
+              <td>Evaluación tradicional. Se prohíbe el uso de herramientas de IA en las tareas y exámenes.</td>
+              <td>Nulo</td>
+              <td>No se evalúa competencia en IA. Enfoque en conocimiento y habilidades convencionales.</td>
+            </tr>
+            <tr>
+              <td><strong>II: IA como recurso</strong></td>
+              <td>Se permite el uso de IA como herramienta de apoyo, incluso sin declaración explícita. Se evalúa el producto final.</td>
+              <td>Permitido (no declarado)</td>
+              <td>Uso instrumental para mejorar entregables; riesgo de opacidad.</td>
+            </tr>
+            <tr>
+              <td><strong>III: Competencias en IA</strong></td>
+              <td>Se exige el uso de IA y su <em>declaración</em>; se evalúa una aplicación ética y crítica.</td>
+              <td>Obligatorio y declarado</td>
+              <td>Capacidad de usar, declarar y reflexionar críticamente sobre la IA.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="highlight">
+        <p><strong>Un concepto clave:</strong> promover <em>transparencia</em> mediante la declaración de uso, alineado con principios de integridad académica y marcos institucionales recientes.</p>
+      </div>
+
+      <!-- Referencias sección 3 -->
+      <div class="refs">
+        <h5>Referencias</h5>
+        <ul>
+          <li>“Transformando la evaluación con IA” (material divulgativo con los tres escenarios). <a href="https://inteligencia.egregius.es/ponencia/transformando-la-evaluacion-con-inteligencia-artificial/" target="_blank" rel="noopener">Ponencia</a>. :contentReference[oaicite:3]{index=3}</li>
+          <li>Universidad Europea – Observatorio IA en Educación Superior (contexto y lineamientos). <a href="https://universidadeuropea.com/conocenos/observatorio-inteligencia-artificial-educacion-superior/" target="_blank" rel="noopener">OIAES</a>. :contentReference[oaicite:4]{index=4}</li>
+          <li>Declaración de Heredia sobre uso responsable y transparente de IA. <a href="https://biblioteca.universidadeuropea.com/blogs/observatorio-ia/declaracin-de-heredia-principios-sobre-el-uso-de-inteligencia-artificial-en-la" target="_blank" rel="noopener">Principios</a>. :contentReference[oaicite:5]{index=5}</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Sección 4: Ciudadanía Digital -->
+    <section>
+      <h3>Ciudadanía digital e IA: Dilemas contemporáneos</h3>
+      <p>En <em>Acepto las condiciones</em>, Cristóbal Cobo enfatiza la necesidad de una <strong>alfabetización digital crítica</strong> para comprender los usos y abusos de las tecnologías digitales, incluidos los modelos de IA y sus implicaciones para el poder, la privacidad y el control social.</p>
+
+      <div class="cards-grid">
+        <div class="card">
+          <h4>Dilema: datos y ccontrol</h4>
+          <p>Las tecnologías digitales reconfiguran las asimetrías de poder. La IAG amplifica la pregunta: ¿quién controla los datos y quién captura el valor?</p>
+        </div>
+        <div class="card">
+          <h4>Alfabetización digital crítica</h4>
+          <p>No solo usar herramientas, sino entender cómo funcionan, qué sesgos contienen y cómo afectan la sociedad.</p>
+        </div>
+        <div class="card">
+          <h4>Dilema: Privacidad vs Innovación</h4>
+          <p>Equilibrar innovación con el derecho a la privacidad y la protección de datos, especialmente en contextos educativos.</p>
+        </div>
+      </div>
+
+      <div class="quote">
+        UNESCO (2023) recomienda un enfoque humano-céntrico: políticas, capacidades y salvaguardas para un uso educativo responsable de la IAG.
+      </div>
+
+      <!-- Referencias sección 4 -->
+      <div class="refs">
+        <h5>Referencias</h5>
+        <ul>
+          <li>Cobo, C. (2019). <a href="https://eduteka.icesi.edu.co/articulos/santillana-cobo-acepto-las-condiciones" target="_blank" rel="noopener">Acepto las condiciones</a>. Fundación Santillana. (Reseñas y reseña en Uruguay: <a href="https://informatio.fic.edu.uy/index.php/informatio/article/download/234/231/" target="_blank" rel="noopener">Informatio</a>). :contentReference[oaicite:6]{index=6}</li>
+          <li>UNESCO (2023). <a href="https://unesdoc.unesco.org/ark:/48223/pf0000386693" target="_blank" rel="noopener">Guidance for Generative AI in Education and Research</a>. :contentReference[oaicite:7]{index=7}</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Sección 5: Proyección a Futuro -->
+    <section>
+      <h3> Algunos escenarios a futuro: Proyección a 20 Años</h3>
+      <p>Se presentan tres escenarios contrastados para 2045 con distintos alternativas entre innovación, regulación y agencia humana.</p>
+
+      <div class="scenarios-grid">
+        <div class="scenario">
+          <h4>Escenario I: Dependencia total</h4>
+          <p>Automatización omnipresente, riesgo de monocultura de conocimiento y pérdida de pensamiento crítico.</p>
+        </div>
+        <div class="scenario">
+          <h4>Escenario II: Coexistencia equilibrada</h4>
+          <p>IA como herramienta, rol docente central, competencias híbridas y validación constante del conocimiento.</p>
+        </div>
+        <div class="scenario">
+          <h4>Escenario III: Regulación restrictiva</h4>
+          <p>Prohibiciones severas, rezago en competencias y ampliación de brecha digital.</p>
+        </div>
+      </div>
+
+      <div class="highlight">
+        <p><strong>Camino recomendado:</strong> Coexistencia equilibrada con regulación inteligente y formación docente continua y adecuación de IAG para educación.</p>
+      </div>
+
+      <!-- Referencias sección 5 -->
+      <div class="refs">
+        <h5>Referencias</h5>
+        <ul>
+          <li>Marco regulatorio europeo (visión de riesgo): Parlamento Europeo, <a href="https://www.europarl.europa.eu/topics/es/article/20230601STO93804/ley-de-ia-de-la-ue-primera-normativa-sobre-inteligencia-artificial" target="_blank" rel="noopener">AI Act</a> (actualizado 2025). :contentReference[oaicite:8]{index=8}</li>
+          <li>Universidad Europea – OIAES (escenarios y prospectiva). <a href="https://universidadeuropea.com/noticias/Inteligencia-artificial-marca-nuevo-paradigma-educacion-superior/" target="_blank" rel="noopener">Informe OIAES #2</a>. :contentReference[oaicite:9]{index=9}</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Sección: Línea de Tiempo de Hitos de la IA -->
+    <section>
+      <h3>⏱Evolución de la IA: Hitos clave y velocidad de adopción</h3>
+      <p>La Inteligencia Artificial ha evolucionado dramáticamente en las últimas décadas. Además, la adopción de aplicaciones digitales se ha acelerado de forma notable.</p>
+
+      <div class="timeline">
+        <div class="timeline-item">
+          <div class="timeline-date">1950</div>
+          <div class="timeline-content">
+            <h4>Test de Turing</h4>
+            <p>Alan Turing publica “Computing Machinery and Intelligence” y plantea el célebre juego de imitación.</p>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-date">1956</div>
+          <div class="timeline-content">
+            <h4>Conferencia de Dartmouth</h4>
+            <p>Se propone formalmente el término “Inteligencia Artificial” en el proyecto de verano de 1956.</p>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-date">1997</div>
+          <div class="timeline-content">
+            <h4>Deep Blue vs Kasparov</h4>
+            <p>IBM Deep Blue derrota al campeón mundial de ajedrez Garry Kasparov en la revancha de 1997.</p>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-date">2016</div>
+          <div class="timeline-content">
+            <h4>AlphaGo vs Lee Sedol</h4>
+            <p>DeepMind AlphaGo vence 4–1 al campeón de Go Lee Sedol en Seúl.</p>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-date">2022</div>
+          <div class="timeline-content">
+            <h4>Lanzamiento de ChatGPT</h4>
+            <p>ChatGPT llega a 1 millón de usuarios en 5 días y supera los 100 millones mensuales en ~2 meses.</p>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-date">2024</div>
+          <div class="timeline-content">
+            <h4>IA generativa a escala</h4>
+            <p>Integración transversal en educación, trabajo y vida cotidiana, con rápido crecimiento de usuarios.</p>
+          </div>
+        </div>
+      </div>
+
+      <h4 style="margin-top: 2rem; color: #0066cc;">Velocidad de adopción: IA vs Otras Tecnologías</h4>
+      <p style="margin-bottom: 1.5rem;">Tiempo aproximado para alcanzar 50 millones de usuarios (referencias comparativas históricas):</p>
+      <div class="adoption-chart">
+        <div class="adoption-bar">
+          <div class="adoption-label">Teléfono</div>
+          <div class="adoption-bar-container">
+            <div class="adoption-bar-fill" style="width: 100%; background: #95a5a6;"></div>
+            <span class="adoption-time">~75 años</span>
+          </div>
+        </div>
+        <div class="adoption-bar">
+          <div class="adoption-label">Radio</div>
+          <div class="adoption-bar-container">
+            <div class="adoption-bar-fill" style="width: 50%; background: #7f8c8d;"></div>
+            <span class="adoption-time">~38 años</span>
+          </div>
+        </div>
+        <div class="adoption-bar">
+          <div class="adoption-label">Televisión</div>
+          <div class="adoption-bar-container">
+            <div class="adoption-bar-fill" style="width: 17%; background: #34495e;"></div>
+            <span class="adoption-time">~13 años</span>
+          </div>
+        </div>
+        <div class="adoption-bar">
+          <div class="adoption-label">Internet</div>
+          <div class="adoption-bar-container">
+            <div class="adoption-bar-fill" style="width: 9%; background: #3498db;"></div>
+            <span class="adoption-time">~7 años*</span>
+          </div>
+        </div>
+        <div class="adoption-bar">
+          <div class="adoption-label">Smartphone</div>
+          <div class="adoption-bar-container">
+            <div class="adoption-bar-fill" style="width: 5%; background: #2980b9;"></div>
+            <span class="adoption-time">~3–4 años</span>
+          </div>
+        </div>
+        <div class="adoption-bar highlight-adoption">
+          <div class="adoption-label"><strong>ChatGPT/IA Generativa</strong></div>
+          <div class="adoption-bar-container">
+            <div class="adoption-bar-fill" style="width: 2.7%; background: #e74c3c;"></div>
+            <span class="adoption-time"><strong>~2 meses**</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="highlight" style="margin-top: 2rem;">
+        <p><strong>Dato muy impactante:</strong> ChatGPT alcanzó ~100 millones de usuarios mensuales en ~2 meses (estimación UBS). También llegó a 1 millón de usuarios en 5 días.</p>
+      </div>
+
+      <!-- Referencias sección "Hitos" y "Adopción" -->
+      <div class="refs">
+        <h5>Referencias</h5>
+        <ul>
+          <li>Turing, A. M. (1950). “Computing Machinery and Intelligence”, <em>Mind</em> 59(236), 433–460. (Acceso abierto). <a href="https://courses.cs.umbc.edu/471/papers/turing.pdf" target="_blank" rel="noopener">PDF</a>. :contentReference[oaicite:10]{index=10}</li>
+          <li>McCarthy, J. et al. (1955). Propuesta Dartmouth 1956. <a href="https://jmc.stanford.edu/articles/dartmouth/dartmouth.pdf" target="_blank" rel="noopener">PDF</a>. :contentReference[oaicite:11]{index=11}</li>
+          <li>IBM Deep Blue (1997) – cronología oficial. <a href="https://www.ibm.com/history/deep-blue" target="_blank" rel="noopener">IBM</a>. :contentReference[oaicite:12]{index=12}</li>
+          <li>AlphaGo vs Lee Sedol (2016). <a href="https://blog.google/technology/ai/alphagos-ultimate-challenge/" target="_blank" rel="noopener">Blog Google</a>. :contentReference[oaicite:13]{index=13}</li>
+          <li>Tiempo hasta 50 millones de usuarios (comparativas históricas). <a href="https://www.visualcapitalist.com/how-long-does-it-take-to-hit-50-million-users/" target="_blank" rel="noopener">Visual Capitalist</a>. :contentReference[oaicite:14]{index=14}</li>
+          <li>* Los tiempos para “Internet” varían según la definición; ver discusión y rangos históricos. :contentReference[oaicite:15]{index=15}</li>
+          <li>** ChatGPT: ~100M usuarios mensuales en dos meses (UBS). <a href="https://www.reuters.com/technology/chatgpt-sets-record-fastest-growing-user-base-analyst-note-2023-02-01/" target="_blank" rel="noopener">Reuters</a>. 1M usuarios en 5 días (recap). <a href="https://explodingtopics.com/blog/chatgpt-users" target="_blank" rel="noopener">Exploding Topics</a>. :contentReference[oaicite:16]{index=16}</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Sección: Acciones Clave -->
+    <section>
+      <h3> Algunas acciones clave para autoridades, docentes y educadores</h3>
+
+      <div class="cards-grid">
+        <div class="card"><h4>1. Formar docentes</h4><p>Capacitar en uso crítico (pedagógico, ético, técnico) de la IA.</p></div>
+        <div class="card"><h4>2. Desarrollar competencias</h4><p>Integrar alfabetización en IA en el currículo (uso, validación, cuestionamiento).</p></div>
+        <div class="card"><h4>3. Establecer marcos éticos</h4><p>Políticas de evaluación, privacidad y transparencia (declaración de uso).</p></div>
+        <div class="card"><h4>4. Validar constantemente</h4><p>Verificación y evaluación crítica de salidas generadas por IA.</p></div>
+        <div class="card"><h4>5. Promover diversidad</h4><p>Evitar monocultura: múltiples fuentes y herramientas.</p></div>
+        <div class="card"><h4>6. Proteger privacidad</h4><p>Salvaguardas y minimización de datos, con enfoque de riesgo.</p></div>
+      </div>
+
+      <!-- Referencias sección "Acciones" -->
+      <div class="refs">
+        <h5>Referencias</h5>
+        <ul>
+          <li>UNESCO (2023). <a href="https://unesdoc.unesco.org/ark:/48223/pf0000386693" target="_blank" rel="noopener">Guidance for Generative AI in Education and Research</a> (recomendaciones de política, capacidades y salvaguardas). :contentReference[oaicite:17]{index=17}</li>
+          <li>Universidad Europea – Observatorio IA (líneas para evaluación y transparencia). <a href="https://universidadeuropea.com/conocenos/observatorio-inteligencia-artificial-educacion-superior/" target="_blank" rel="noopener">OIAES</a>. :contentReference[oaicite:18]{index=18}</li>
+        </ul>
+      </div>
+    </section>
+
+
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <p><strong>Infografía interactiva: Inteligencia Artificial Generativa y educación</strong></p>
+    <p>Fuentes destacadas: UNESCO (2023), Universidad Europea (OIAES), Cristóbal Cobo</p>
+    <p>Diseñado por Prof. Esp. Santiago Hernández | Maestría en educación ORT | Docente: Prof. Carina Lion</p>
+   
+  </footer>
+
+  <script>
+    // Gráfico Donut
+    const ctxDonut = document.getElementById('donutChart').getContext('2d');
+    new Chart(ctxDonut, {
+      type: 'doughnut',
+      data: {
+        labels: ['Fortalezas', 'Riesgos'],
+        datasets: [{
+          data: [55, 45],
+          backgroundColor: ['rgba(0, 102, 204, 0.8)','rgba(231, 76, 60, 0.8)'],
+          borderColor: ['rgba(0, 102, 204, 1)','rgba(231, 76, 60, 1)'],
+          borderWidth: 2
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            position: 'bottom',
+            labels: { font: { family: "'Inter', sans-serif", size: 12 }, padding: 15 }
+          }
+        }
+      }
+    });
+
+    // Gráfico de Barras
+    const ctxBar = document.getElementById('barChart').getContext('2d');
+    new Chart(ctxBar, {
+      type: 'bar',
+      data: {
+        labels: ['Gestión Escolar', 'Enseñanza', 'Aprendizaje', 'Evaluación'],
+        datasets: [{
+          label: 'Impacto Positivo (%)', data: [65, 72, 80, 68],
+          backgroundColor: 'rgba(0, 102, 204, 0.7)', borderColor: 'rgba(0, 102, 204, 1)', borderWidth: 1
+        },{
+          label: 'Riesgos (%)', data: [35, 28, 20, 32],
+          backgroundColor: 'rgba(231, 76, 60, 0.7)', borderColor: 'rgba(231, 76, 60, 1)', borderWidth: 1
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false, indexAxis: 'y',
+        plugins: { legend: { labels: { font: { family: "'Inter', sans-serif", size: 12 } } } },
+        scales: { x: { stacked: true, max: 100 }, y: { stacked: true } }
+      }
+    });
+
+    // Función para imprimir/guardar como PDF
+    function imprimirPDF() { window.print(); }
+
+    // Efecto hover en cards
+    document.querySelectorAll('.card').forEach(card => {
+      card.addEventListener('mouseenter', function() { this.style.transition = 'all 0.3s ease'; });
+    });
+  </script>
+</body>
+</html>
